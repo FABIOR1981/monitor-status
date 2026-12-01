@@ -19,6 +19,19 @@ function motivoCaida(entrada) {
   return { tipo: 'http', codigo: entrada.s };
 }
 
+// Mediana de las mediciones anteriores de la ventana; null si hay pocas para comparar
+function latenciaHabitual(entradas) {
+  const previas = entradas.slice(0, -1).filter((e) => !esFalloEntrada(e));
+  if (previas.length < ANOMALIA_MIN_MUESTRAS) return null;
+  const orden = previas.map((e) => e.t).sort((a, b) => a - b);
+  const mid = Math.floor(orden.length / 2);
+  return orden.length % 2 ? orden[mid] : Math.round((orden[mid - 1] + orden[mid]) / 2);
+}
+
+// Salto brusco respecto de lo habitual del sitio (el doble y al menos medio segundo más)
+const esAnomalia = (t, habitual) =>
+  habitual !== null && t >= habitual * ANOMALIA_FACTOR && t - habitual >= ANOMALIA_MIN_DIFERENCIA_MS;
+
 // Siempre en ms, no se convierte a segundos
 function formatearLatencia(ms) {
   if (!Number.isFinite(ms)) return { valor: '—', unidad: '' };
@@ -76,6 +89,9 @@ function construirVista(web, entradas, ultimo, ahora, opciones) {
       ? { valor: '—', unidad: '' }
       : formatearLatencia(ultima.t);
 
+  const habitual = ultima ? latenciaHabitual(entradas) : null;
+  const anomalia = (estado === 'ok' || estado === 'lento') && esAnomalia(ultima.t, habitual);
+
   return {
     url: web.url,
     nombre: web.nombre,
@@ -87,6 +103,8 @@ function construirVista(web, entradas, ultimo, ahora, opciones) {
     unidad: latencia.unidad,
     nivel: estado === 'ok' || estado === 'lento' ? nivelLatencia(ultima.t) : null,
     origen: ultima ? ultima.o : null,
+    habitual,
+    anomalia,
     punto: ultimo ? ultimo.punto : null,
     haceMs: ultima ? Math.max(0, ahora - ultima.ts) : null,
     barras: construirBarras(entradas, ahora, cantidadBarras, frecuenciaMs),

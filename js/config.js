@@ -64,6 +64,11 @@ function recordarTema(tema) {
 const ESTADO_ERROR_CONEXION = 0;
 
 const RUTA_PROXY = '/api/check-status';
+// Salto brusco: el doble de lo habitual y al menos esta diferencia, con suficientes mediciones previas
+const ANOMALIA_FACTOR = 2;
+const ANOMALIA_MIN_DIFERENCIA_MS = 500;
+const ANOMALIA_MIN_MUESTRAS = 5;
+
 const FRECUENCIA_MONITOREO_MS = 5 * 60 * 1000;
 
 const SONDA_TIMEOUT_MS = 8000;

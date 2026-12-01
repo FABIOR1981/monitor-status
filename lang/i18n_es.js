@@ -196,6 +196,8 @@ TEXTOS_ES.pizarron = {
   origen_navegador: 'desde tu red',
   origen_servidor: 'desde el servidor',
   origen_navegador_tip: 'Medido por tu navegador: lo más parecido a lo que vive un usuario.',
+  anomalia: 'habitual',
+  anomalia_tip: 'Mucho más lento que la mediana reciente de este sitio (esa es la latencia habitual indicada).',
   origen_estimado: 'estimado',
   origen_estimado_tip: 'El sitio no deja que tu navegador lea la respuesta: la latencia es lo que tardó en rechazarla (aproximada). El centro de datos indicado solo confirmó que el sitio está arriba.',
   origen_servidor_tip: 'Tu navegador no pudo medirlo; la respuesta viene del servidor del monitor y puede diferir de lo que ves desde tu red.',

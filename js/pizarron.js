@@ -194,6 +194,11 @@ function crearMosaico(vista, midiendo) {
       origen.title = tx[`origen_${vista.origen}_tip`];
       fila.appendChild(origen);
     }
+    if (vista.anomalia) {
+      const salto = crear('span', 'pz-anomalia', ` · ⚠ ${tx.anomalia} ${vista.habitual} ms`);
+      salto.title = tx.anomalia_tip;
+      fila.appendChild(salto);
+    }
   }
   meta.appendChild(fila);
 
@@ -289,6 +294,8 @@ function dibujarTablero(webs, midiendo = new Set()) {
   );
 
   dibujarResumen(vistas);
+  const conProblemas = vistas.filter((v) => v.estado === 'caido' || v.estado === 'lento' || v.anomalia);
+  document.title = `${conProblemas.length ? `(${conProblemas.length}) ` : ''}${tx.titulo}`;
 
   const criticos = document.getElementById('grid-criticos');
   const otros = document.getElementById('grid-otros');

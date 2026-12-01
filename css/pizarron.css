@@ -303,7 +303,8 @@ a {
   color: var(--ok);
 }
 .pz-origen-servidor,
-.pz-origen-estimado {
+.pz-origen-estimado,
+.pz-anomalia {
   color: var(--lento);
 }
 

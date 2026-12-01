@@ -124,3 +124,26 @@ test('resumirVistas: "funcionando" cuenta todo lo que no está caído', () => {
   assert.equal(r.medidos, 5);
   assert.equal(r.conteo.caido, 1);
 });
+
+test('anomalía: salto brusco respecto de la mediana de las mediciones anteriores', () => {
+  const previas = [40, 45, 38, 50, 42, 44].map((t, i) => entrada(t, 200, 40 - i * 5));
+  const vista = (t) =>
+    ctx.construirVista({ url: 'u', nombre: 'n' }, [...previas, entrada(t, 200, 0)], null, ahora, {
+      cantidadBarras: 10,
+      frecuenciaMs: FREC,
+    });
+  assert.equal(vista(5000).anomalia, true);
+  assert.equal(vista(5000).habitual, 43);
+  assert.equal(vista(90).anomalia, false); // el doble, pero menos de 500 ms de diferencia
+  assert.equal(vista(300).anomalia, false);
+});
+
+test('anomalía: con pocas mediciones previas no se compara', () => {
+  const entradas = [40, 45, 5000].map((t, i) => entrada(t, 200, 10 - i * 5));
+  const vista = ctx.construirVista({ url: 'u', nombre: 'n' }, entradas, null, ahora, {
+    cantidadBarras: 10,
+    frecuenciaMs: FREC,
+  });
+  assert.equal(vista.anomalia, false);
+  assert.equal(vista.habitual, null);
+});
